@@ -5,8 +5,11 @@
 
 # ---------------- CONFIG ----------------
 
-$ServerUrl = "https://udfsoft.com/api/system-monitor"
-$ApiKey = "CHANGE_THIS_SECRET_KEY"
+$ServerUrl = "https://smart.udfsoft.com/api/v1/devices/commands/INFO"
+$ApiKey = "xxxxxxxxxx"
+
+$DeviceID = "xxxx-xxxx-xxxx-xxxx-xxxx"
+$Platform = "windows"
 
 $IntervalSeconds = 60
 $RequestTimeoutSeconds = 10
@@ -409,37 +412,40 @@ function Send-SystemData {
 
     $Bytes = [System.Text.Encoding]::UTF8.GetBytes($Json)
 
-    Write-Log "Sending POST to $ServerUrl (bytes: $($Bytes.Length)): $Json"
+#    Write-Log "Sending POST to $ServerUrl (bytes: $($Bytes.Length)): $Json"
 
-#    $Request = [System.Net.HttpWebRequest]::Create($ServerUrl)
+    $Request = [System.Net.HttpWebRequest]::Create($ServerUrl)
 
-#    $Request.Method = "POST"
-#    $Request.ContentType = "application/json; charset=utf-8"
-#    $Request.Timeout = $RequestTimeoutSeconds * 1000
-#    $Request.ReadWriteTimeout = $RequestTimeoutSeconds * 1000
+    $Request.Method = "POST"
+    $Request.ContentType = "application/json; charset=utf-8"
+    $Request.Timeout = $RequestTimeoutSeconds * 1000
+    $Request.ReadWriteTimeout = $RequestTimeoutSeconds * 1000
 
-#    $Request.Headers.Add("X-API-Key", $ApiKey)
+    $Request.Headers.Add("X-API-Key", $ApiKey)
+	
+	$Request.Headers.Add("X-DEVICE-ID", $DeviceID)
+	$Request.Headers.Add("X-Platform", $Platform)
 
-#    $Request.ContentLength = $Bytes.Length
+    $Request.ContentLength = $Bytes.Length
 
-#    $Stream = $Request.GetRequestStream()
+    $Stream = $Request.GetRequestStream()
 
-#    try {
-#        $Stream.Write($Bytes, 0, $Bytes.Length)
-#    }
-#    finally {
-#        $Stream.Close()
-#    }
+    try {
+        $Stream.Write($Bytes, 0, $Bytes.Length)
+    }
+    finally {
+        $Stream.Close()
+    }
 
-#    $Response = $Request.GetResponse()
+    $Response = $Request.GetResponse()
 
-#    try {
-#        $StatusCode = [int]$Response.StatusCode
-#        return $StatusCode
-#    }
-#    finally {
-#        $Response.Close()
-#    }
+    try {
+        $StatusCode = [int]$Response.StatusCode
+        return $StatusCode
+    }
+    finally {
+        $Response.Close()
+    }
 }
 
 # ---------------- MAIN LOOP ----------------
